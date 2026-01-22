@@ -24,9 +24,7 @@
 - ✅ Удаление заказа (DELETE)
 - ✅ Негативные сценарии
 
-## 🔗 API Endpoints
-
-Тестируемые endpoints:
+## 🔗 API 
 - `/v2/pet` - работа с питомцами
 - `/v2/user` - работа с пользователями
 - `/v2/store/order` - работа с заказами
@@ -35,6 +33,6 @@
 Базовый URL: `https://petstore.swagger.io`
 
 - Java 25
-- Maven 3.6+
+- Maven 3.6
 - Junit
 
