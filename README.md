@@ -36,4 +36,5 @@
 
 - Java 25
 - Maven 3.6+
+- Junit
 
