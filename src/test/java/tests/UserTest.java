@@ -1,11 +1,11 @@
 package tests;
 
 import base.BaseTest;
-import builders.UserBuilder;
 import models.User;
 import org.junit.jupiter.api.*;
 import services.UserService;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -32,6 +32,20 @@ public class UserTest extends BaseTest {
         createdUsernames.clear();
     }
 
+    private User createUser(Long id, String username, String firstName, String lastName,
+                            String email, String password, String phone, Integer userStatus) {
+        User user = new User();
+        user.id = Objects.requireNonNullElse(id, 100L);
+        user.username = Objects.requireNonNullElse(username, "testuser_" + System.currentTimeMillis());
+        user.firstName = Objects.requireNonNullElse(firstName, "Egor");
+        user.lastName = Objects.requireNonNullElse(lastName, "Borisov");
+        user.email = Objects.requireNonNullElse(email, "egorkaomsk_2003@mail.ru");
+        user.password = Objects.requireNonNullElse(password, "password123");
+        user.phone = Objects.requireNonNullElse(phone, "+1234567890");
+        user.userStatus = Objects.requireNonNullElse(userStatus, 0);
+        return user;
+    }
+
     private String createAndSaveUser(User user) {
         var response = userService.createUser(user);
         assertEquals(200, response.getStatusCode(), "Ожидался статус код 200 при создании пользователя");
@@ -41,7 +55,7 @@ public class UserTest extends BaseTest {
 
     @Test
     void testCreateUser() {
-        User user = new UserBuilder().build();
+        User user = createUser(null, null, null, null, null, null, null, null);
         String username = createAndSaveUser(user);
         var response = userService.createUser(user);
 
@@ -55,11 +69,8 @@ public class UserTest extends BaseTest {
 
     @Test
     void testGetUserByUsername() {
-        String username = "ewrika" + System.currentTimeMillis();
-        User user = new UserBuilder()
-                .withId(101L)
-                .withUsername(username)
-                .build();
+        String username = "testuser_" + System.currentTimeMillis();
+        User user = createUser(101L, username, null, null, null, null, null, null);
         createAndSaveUser(user);
         
         var response = userService.getUserByUsername(username);
@@ -75,11 +86,8 @@ public class UserTest extends BaseTest {
 
     @Test
     void testLoginUser() {
-        String username = "ewrika" + System.currentTimeMillis();
-        User user = new UserBuilder()
-                .withId(102L)
-                .withUsername(username)
-                .build();
+        String username = "testuser_" + System.currentTimeMillis();
+        User user = createUser(102L, username, null, null, null, null, null, null);
         createAndSaveUser(user);
         
         var response = userService.loginUser(username, "password123");
@@ -102,22 +110,12 @@ public class UserTest extends BaseTest {
 
     @Test
     void testUpdateUser() {
-        String username = "ewrika" + System.currentTimeMillis();
-        User user = new UserBuilder()
-                .withId(103L)
-                .withUsername(username)
-                .build();
+        String username = "testuser_" + System.currentTimeMillis();
+        User user = createUser(103L, username, null, null, null, null, null, null);
         createAndSaveUser(user);
         
-        User updatedUser = new UserBuilder()
-                .withId(103L)
-                .withUsername(username)
-                .withFirstName("Egorr")
-                .withLastName("Borisovv")
-                .withEmail("egorkaomsk_2003@mail.ruu")
-                .withPassword("newpassword123")
-                .withPhone("+9876543210")
-                .build();
+        User updatedUser = createUser(103L, username, "Egorr", "Borisovv",
+                "egorkaomsk_2003@mail.ruu", "newpassword123", "+9876543210", null);
 
         var response = userService.updateUser(username, updatedUser);
 
@@ -132,11 +130,8 @@ public class UserTest extends BaseTest {
 
     @Test
     void testDeleteUser() {
-        String username = "ewrika" + System.currentTimeMillis();
-        User user = new UserBuilder()
-                .withId(104L)
-                .withUsername(username)
-                .build();
+        String username = "testuser_" + System.currentTimeMillis();
+        User user = createUser(104L, username, null, null, null, null, null, null);
         createAndSaveUser(user);
         
         var response = userService.deleteUser(username);

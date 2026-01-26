@@ -1,12 +1,12 @@
 package tests;
 
 import base.BaseTest;
-import builders.OrderBuilder;
 import models.Order;
 import models.OrderStatus;
 import org.junit.jupiter.api.*;
 import services.OrderService;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -34,6 +34,17 @@ public class OrderTest extends BaseTest {
         createdOrderIds.clear();
     }
 
+    private Order createOrder(Long id, Integer quantity, OrderStatus status, Boolean complete) {
+        Order order = new Order();
+        order.id = Objects.requireNonNullElse(id, System.currentTimeMillis());
+        order.petId = petId;
+        order.quantity = Objects.requireNonNullElse(quantity, 1);
+        order.shipDate = "2025-01-23T10:00:00.000Z";
+        order.status = Objects.requireNonNullElse(status, OrderStatus.placed);
+        order.complete = Objects.requireNonNullElse(complete, false);
+        return order;
+    }
+
     private long createAndSaveOrder(Order order) {
         var response = orderService.createOrder(order);
         assertEquals(200, response.getStatusCode(), "Ожидался статус код 200 при создании заказа");
@@ -43,9 +54,7 @@ public class OrderTest extends BaseTest {
     
     @Test
     void testCreateOrder() {
-        Order order = new OrderBuilder()
-                .withPetId(petId)
-                .build();
+        Order order = createOrder(null, null, null, null);
         long orderId = createAndSaveOrder(order);
 
         var response = orderService.getOrderById(orderId);
@@ -60,10 +69,7 @@ public class OrderTest extends BaseTest {
     @Test
     void testGetOrderById() {
         long orderId = System.currentTimeMillis();
-        Order order = new OrderBuilder()
-                .withId(orderId)
-                .withPetId(petId)
-                .build();
+        Order order = createOrder(orderId, null, null, null);
         createAndSaveOrder(order);
 
         var response = orderService.getOrderById(orderId);
@@ -79,12 +85,7 @@ public class OrderTest extends BaseTest {
 
     @Test
     void testCreateOrderWithApprovedStatus() {
-        Order order = new OrderBuilder()
-                .withPetId(petId)
-                .withQuantity(2)
-                .withStatus(OrderStatus.approved)
-                .withComplete(true)
-                .build();
+        Order order = createOrder(System.currentTimeMillis(), 2, OrderStatus.approved, true);
         createAndSaveOrder(order);
         var response = orderService.getOrderById(order.id);
 
@@ -97,12 +98,7 @@ public class OrderTest extends BaseTest {
 
     @Test
     void testCreateOrderWithDeliveredStatus() {
-        Order order = new OrderBuilder()
-                .withPetId(petId)
-                .withQuantity(3)
-                .withStatus(OrderStatus.delivered)
-                .withComplete(true)
-                .build();
+        Order order = createOrder(System.currentTimeMillis() , 3, OrderStatus.delivered, true);
         createAndSaveOrder(order);
         var response = orderService.getOrderById(order.id);
 
@@ -140,10 +136,7 @@ public class OrderTest extends BaseTest {
     @Test
     void testDeleteOrder() {
         long orderId = System.currentTimeMillis();
-        Order order = new OrderBuilder()
-                .withId(orderId)
-                .withPetId(petId)
-                .build();
+        Order order = createOrder(orderId, null, null, null);
         createAndSaveOrder(order);
         
         var response = orderService.deleteOrder(orderId);
@@ -159,10 +152,7 @@ public class OrderTest extends BaseTest {
 
     @Test
     void testCreateOrderWithLargeQuantity() {
-        Order order = new OrderBuilder()
-                .withPetId(petId)
-                .withQuantity(10)
-                .build();
+        Order order = createOrder(System.currentTimeMillis(), 10, null, null);
         createAndSaveOrder(order);
         var response = orderService.getOrderById(order.id);
 
