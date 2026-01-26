@@ -8,7 +8,7 @@ import static io.restassured.RestAssured.given;
 
 public class PetService {
 
-    private static final String PET_ENDPOINT = "/v2/pet";
+    private final String PET_ENDPOINT = "/v2/pet";
 
     public Response createPet(Pet pet) {
         return given()

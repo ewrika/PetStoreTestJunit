@@ -7,7 +7,7 @@ import static io.restassured.RestAssured.given;
 
 public class OrderService {
 
-    private static final String ORDER_ENDPOINT = "/v2/store/order";
+    private final String ORDER_ENDPOINT = "/v2/store/order";
 
     public Response createOrder(Order order) {
         return given()

@@ -7,7 +7,7 @@ import static io.restassured.RestAssured.given;
 
 public class UserService {
 
-    private static final String USER_ENDPOINT = "/v2/user";
+    private final String USER_ENDPOINT = "/v2/user";
 
     public Response createUser(User user) {
         return given()
