@@ -1,6 +1,7 @@
 package tests;
 
 import base.BaseTest;
+import builders.UserBuilder;
 import models.User;
 import org.junit.jupiter.api.*;
 import services.UserService;
@@ -31,25 +32,18 @@ public class UserTest extends BaseTest {
         createdUsernames.clear();
     }
 
+    private String createAndSaveUser(User user) {
+        var response = userService.createUser(user);
+        assertEquals(200, response.getStatusCode(), "Ожидался статус код 200 при создании пользователя");
+        createdUsernames.add(user.username);
+        return user.username;
+    }
+
     @Test
     void testCreateUser() {
-        User user = new User();
-        user.id = 100L;
-        user.username = "testuser_" + System.currentTimeMillis();
-        user.firstName = "Egor";
-        user.lastName = "Borisov";
-        user.email = "egorkaomsk_2003@mail.ru";
-        user.password = "password123";
-        user.phone = "+1234567890";
-        user.userStatus = 0;
-
-        String username = user.username;
-
+        User user = new UserBuilder().build();
+        String username = createAndSaveUser(user);
         var response = userService.createUser(user);
-
-        assertEquals(200, response.getStatusCode(),
-                "Ожидался статус код 200 при создании пользователя");
-        createdUsernames.add(username);
 
         var getResponse = userService.getUserByUsername(username);
         assertEquals(200, getResponse.getStatusCode());
@@ -61,21 +55,12 @@ public class UserTest extends BaseTest {
 
     @Test
     void testGetUserByUsername() {
-        User user = new User();
-        user.id = 101L;
-        String username = "testuser_" + System.currentTimeMillis();
-        user.username = username;
-        user.firstName = "Egor";
-        user.lastName = "Borisov";
-        user.email = "egorkaomsk_2003@mail.ru";
-        user.password = "password123";
-        user.phone = "+1234567890";
-        user.userStatus = 0;
-        
-        var createResponse = userService.createUser(user);
-        if (createResponse.getStatusCode() == 200) {
-            createdUsernames.add(username);
-        }
+        String username = "ewrika" + System.currentTimeMillis();
+        User user = new UserBuilder()
+                .withId(101L)
+                .withUsername(username)
+                .build();
+        createAndSaveUser(user);
         
         var response = userService.getUserByUsername(username);
 
@@ -90,21 +75,12 @@ public class UserTest extends BaseTest {
 
     @Test
     void testLoginUser() {
-        User user = new User();
-        user.id = 102L;
-        String username = "testuser_" + System.currentTimeMillis();
-        user.username = username;
-        user.firstName = "Egor";
-        user.lastName = "Borisov";
-        user.email = "egorkaomsk_2003@mail.ru";
-        user.password = "password123";
-        user.phone = "+1234567890";
-        user.userStatus = 0;
-        
-        var createResponse = userService.createUser(user);
-        if (createResponse.getStatusCode() == 200) {
-            createdUsernames.add(username);
-        }
+        String username = "ewrika" + System.currentTimeMillis();
+        User user = new UserBuilder()
+                .withId(102L)
+                .withUsername(username)
+                .build();
+        createAndSaveUser(user);
         
         var response = userService.loginUser(username, "password123");
 
@@ -126,31 +102,22 @@ public class UserTest extends BaseTest {
 
     @Test
     void testUpdateUser() {
-        User user = new User();
-        user.id = 103L;
-        String username = "testuser_" + System.currentTimeMillis();
-        user.username = username;
-        user.firstName = "Egor";
-        user.lastName = "Borisov";
-        user.email = "egorkaomsk_2003@mail.ru";
-        user.password = "password123";
-        user.phone = "+1234567890";
-        user.userStatus = 0;
+        String username = "ewrika" + System.currentTimeMillis();
+        User user = new UserBuilder()
+                .withId(103L)
+                .withUsername(username)
+                .build();
+        createAndSaveUser(user);
         
-        var createResponse = userService.createUser(user);
-        if (createResponse.getStatusCode() == 200) {
-            createdUsernames.add(username);
-        }
-        
-        User updatedUser = new User();
-        updatedUser.id = 103L;
-        updatedUser.username = username;
-        updatedUser.firstName = "Egorr";
-        updatedUser.lastName = "Borisovv";
-        updatedUser.email = "egorkaomsk_2003@mail.ruu";
-        updatedUser.password = "newpassword123";
-        updatedUser.phone = "+9876543210";
-        updatedUser.userStatus = 0;
+        User updatedUser = new UserBuilder()
+                .withId(103L)
+                .withUsername(username)
+                .withFirstName("Egorr")
+                .withLastName("Borisovv")
+                .withEmail("egorkaomsk_2003@mail.ruu")
+                .withPassword("newpassword123")
+                .withPhone("+9876543210")
+                .build();
 
         var response = userService.updateUser(username, updatedUser);
 
@@ -165,18 +132,12 @@ public class UserTest extends BaseTest {
 
     @Test
     void testDeleteUser() {
-        User user = new User();
-        user.id = 104L;
-        String username = "testuser_" + System.currentTimeMillis();
-        user.username = username;
-        user.firstName = "Egor";
-        user.lastName = "Borisov";
-        user.email = "egorkaomsk_2003@mail.ru";
-        user.password = "password123";
-        user.phone = "+1234567890";
-        user.userStatus = 0;
-        
-        userService.createUser(user);
+        String username = "ewrika" + System.currentTimeMillis();
+        User user = new UserBuilder()
+                .withId(104L)
+                .withUsername(username)
+                .build();
+        createAndSaveUser(user);
         
         var response = userService.deleteUser(username);
 

@@ -1,10 +1,9 @@
 package tests;
 
 import base.BaseTest;
-import models.Category;
+import builders.PetBuilder;
 import models.Pet;
 import models.PetStatus;
-import models.Tag;
 import org.junit.jupiter.api.*;
 import services.PetService;
 import java.util.Arrays;
@@ -36,59 +35,29 @@ public class PetTest extends BaseTest {
         createdPetIds.clear();
     }
 
+    private long createAndSavePet(Pet pet) {
+        var response = petService.createPet(pet);
+        assertEquals(200, response.getStatusCode(), "Ожидался статус код 200 при создании питомца");
+        createdPetIds.add(pet.id);
+        return pet.id;
+    }
+
     @Test
     void testCreatePet() {
-        Pet pet = new Pet();
-        pet.id = 12345L;
-        pet.name = "Yandex";
-
-        Category category = new Category();
-        category.id = 1L;
-        category.name = "Dogs";
-        pet.category = category;
-
-        pet.photoUrls = Arrays.asList("https://yastatic.net/s3/fiji-static/_/BhSOy0uVxgiuSYKBBKCi2JGQy6U.png");
-
-        Tag tag = new Tag();
-        tag.id = 1L;
-        tag.name = "friendly";
-        pet.tags = Arrays.asList(tag);
-
-        pet.status = PetStatus.available;
-
-        var response = petService.createPet(pet);
-
-        assertEquals(200, response.getStatusCode());
-        createdPetIds.add(pet.id);
+        Pet pet = new PetBuilder().build();
+        long petId = createAndSavePet(pet);
+        var response = petService.getPetById(petId);
         Pet createdPet = response.as(Pet.class);
         assertEquals("Yandex", createdPet.name);
     }
 
     @Test
     void testGetPetById() {
-        Pet pet = new Pet();
         long petId = 12346L;
-        pet.id = petId;
-        pet.name = "Yandex";
-        
-        Category category = new Category();
-        category.id = 1L;
-        category.name = "Dogs";
-        pet.category = category;
-        
-        pet.photoUrls = Arrays.asList("https://yastatic.net/s3/fiji-static/_/BhSOy0uVxgiuSYKBBKCi2JGQy6U.png");
-        
-        Tag tag = new Tag();
-        tag.id = 1L;
-        tag.name = "friendly";
-        pet.tags = Arrays.asList(tag);
-        
-        pet.status = PetStatus.available;
-        
-        var createResponse = petService.createPet(pet);
-        if (createResponse.getStatusCode() == 200) {
-            createdPetIds.add(petId);
-        }
+        Pet pet = new PetBuilder()
+                .withId(petId)
+                .build();
+        createAndSavePet(pet);
         
         var response = petService.getPetById(petId);
 
@@ -109,65 +78,33 @@ public class PetTest extends BaseTest {
 
     @Test
     void testUpdatePet() {
-        Pet pet = new Pet();
         long petId = 12347L;
-        pet.id = petId;
-        pet.name = "Yandex";
+        Pet pet = new PetBuilder()
+                .withId(petId)
+                .build();
+        createAndSavePet(pet);
         
-        Category category = new Category();
-        category.id = 1L;
-        category.name = "Dogs";
-        pet.category = category;
-        
-        pet.photoUrls = Arrays.asList("https://yastatic.net/s3/fiji-static/_/BhSOy0uVxgiuSYKBBKCi2JGQy6U.png");
-        
-        Tag tag = new Tag();
-        tag.id = 1L;
-        tag.name = "friendly";
-        pet.tags = Arrays.asList(tag);
-        
-        pet.status = PetStatus.available;
-        
-        var createResponse = petService.createPet(pet);
-        if (createResponse.getStatusCode() == 200) {
-            createdPetIds.add(petId);
-        }
-        
-        Pet updatedPetData = new Pet();
-        updatedPetData.id = petId;
-        updatedPetData.name = "Yandex Updated";
-        updatedPetData.status = PetStatus.sold;
+        Pet updatedPetData = new PetBuilder()
+                .withId(petId)
+                .withName("YandexUpdate")
+                .withStatus(PetStatus.sold)
+                .build();
 
         var response = petService.updatePet(updatedPetData);
 
         assertEquals(200, response.getStatusCode());
         Pet updatedPet = response.as(Pet.class);
-        assertEquals("Yandex Updated", updatedPet.name);
+        assertEquals("YandexUpdate", updatedPet.name);
         assertEquals(PetStatus.sold, updatedPet.status);
     }
 
     @Test
     void testDeletePet() {
-        Pet pet = new Pet();
         long petId = 12348L;
-        pet.id = petId;
-        pet.name = "Yandex";
-        
-        Category category = new Category();
-        category.id = 1L;
-        category.name = "Dogs";
-        pet.category = category;
-        
-        pet.photoUrls = Arrays.asList("https://yastatic.net/s3/fiji-static/_/BhSOy0uVxgiuSYKBBKCi2JGQy6U.png");
-        
-        Tag tag = new Tag();
-        tag.id = 1L;
-        tag.name = "friendly";
-        pet.tags = Arrays.asList(tag);
-        
-        pet.status = PetStatus.available;
-        
-        petService.createPet(pet);
+        Pet pet = new PetBuilder()
+                .withId(petId)
+                .build();
+        createAndSavePet(pet);
         
         var response = petService.deletePet(petId);
 
